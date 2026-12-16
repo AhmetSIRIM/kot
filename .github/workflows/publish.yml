@@ -50,7 +50,7 @@ jobs:
           persist-credentials: false
       # Every main build writes the Gradle cache this job would otherwise restore; the release
       # resolves its dependencies fresh instead.
-      - uses: ./.github/actions/setup
+      - uses: $/.github/actions/setup
         with:
           gradle-cache-disabled: 'true'
 
