@@ -7,6 +7,12 @@ updates:
       day: monday
       time: "03:00"
       timezone: "Europe/Istanbul"
+    # GitHub's default, written out so that linters see it: a version must be three days old
+    # before it is proposed, past the hours in which malicious releases are usually pulled.
+    # Security updates do not wait. See
+    # https://github.blog/security/supply-chain-security/the-case-for-a-cooldown-why-dependabot-now-waits-before-issuing-version-updates/
+    cooldown:
+      default-days: 3
     # Deliberate policy, not a stale suppression: the compileOnly AGP pin stays at the floor
     # (the wiring compiles against the 8.1 Variants API; see the README's Compatibility
     # section), so major/minor bumps of gradle-api only propose breaking that commitment.
@@ -37,6 +43,8 @@ updates:
       day: monday
       time: "03:00"
       timezone: "Europe/Istanbul"
+    cooldown:
+      default-days: 3 # Same as the gradle entry above.
     groups:
       # Grouping collapses per-dependency PRs, not per-directory ones: an action pinned in
       # both roots still arrives as one PR per root.
