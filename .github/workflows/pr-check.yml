@@ -3,10 +3,9 @@ name: PR Check
 on:
   pull_request:
     branches: [main]
-  # setup-gradle saves the Gradle cache only on the default branch, and a pull request restores
-  # it best from the same job of the same workflow. Without a run on main, every pull request
-  # job falls back to another job's entry that lacks its jars, and downloads them from Maven
-  # Central, which rate-limits shared runners.
+  # Every commit merged to main is verified as well. setup-gradle saves the Gradle cache only on
+  # the default branch, so these runs also give each pull request job a cache entry from its own
+  # job, with the jars it needs.
   push:
     branches: [main]
 
