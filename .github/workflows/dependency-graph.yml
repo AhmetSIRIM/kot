@@ -7,6 +7,12 @@ on:
   push:
     branches: [main]
 
+# Each submission is the whole graph of its commit, so a newer push makes a running one
+# pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
