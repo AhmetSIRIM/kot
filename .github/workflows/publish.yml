@@ -42,6 +42,10 @@ jobs:
     if: github.ref_type == 'tag' && github.actor == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # GitHub's cache service refuses every cache read and write in this job, whichever step asks.
+    # The setup step's gradle-cache-disabled says the same for Gradle; this also covers any
+    # cache a later step adds.
+    cache-mode: none
     permissions:
       contents: write # gh release create writes a release; everything else only reads.
     steps:
