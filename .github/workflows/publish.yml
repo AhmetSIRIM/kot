@@ -48,7 +48,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Every main build writes the Gradle cache this job would otherwise restore; the release
+      # resolves its dependencies fresh instead.
       - uses: ./.github/actions/setup
+        with:
+          gradle-cache-disabled: 'true'
 
       # The same property local builds fall back around: the tag is the single source of the
       # published version (ORG_GRADLE_PROJECT_* env vars become Gradle project properties).
