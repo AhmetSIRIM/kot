@@ -105,7 +105,7 @@ jobs:
       - name: Run zizmor
         env:
           GH_TOKEN: ${{ github.token }} # Lets zizmor resolve pinned SHAs against the owning repos.
-        run: pipx run zizmor==1.27.0 --no-progress .github/workflows .github/actions
+        run: pipx run zizmor==1.29.0 --no-progress .github/workflows .github/actions
 
   # The one job branch protection marks as required: green only when every job above is.
   summary:
