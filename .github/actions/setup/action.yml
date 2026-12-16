@@ -1,6 +1,13 @@
 name: Setup build environment
 description: The JDK and Gradle setup every job shares; jobs stay one uses-line away from it.
 
+inputs:
+  gradle-cache-disabled:
+    description: >-
+      'true' builds without restoring or saving the Gradle cache. A job that publishes sets it,
+      so a poisoned cache entry cannot reach the published artifacts.
+    default: 'false'
+
 runs:
   using: composite
   steps:
@@ -10,3 +17,5 @@ runs:
         java-version: '17'
 
     - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      with:
+        cache-disabled: ${{ inputs.gradle-cache-disabled }}
