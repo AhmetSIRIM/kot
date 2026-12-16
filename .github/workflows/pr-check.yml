@@ -3,12 +3,18 @@ name: PR Check
 on:
   pull_request:
     branches: [main]
+  # Every commit merged to main is verified as well. setup-gradle saves the Gradle cache only on
+  # the default branch, so these runs also give each pull request job a cache entry from its own
+  # job, with the jars it needs.
+  push:
+    branches: [main]
 
 # A superseded push to the same PR cancels the run it replaces; only the latest commit's
-# verdict matters.
+# verdict matters. On main every commit runs to the end, so each one is verified and saves
+# its cache.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Every job only reads the repository; granting nothing else keeps a compromised dependency
 # from writing back.
