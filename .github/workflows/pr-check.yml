@@ -10,11 +10,12 @@ on:
     branches: [main]
 
 # A superseded push to the same PR cancels the run it replaces; only the latest commit's
-# verdict matters. On main every commit runs to the end, so each one is verified and saves
-# its cache.
+# verdict matters. On main each run gets a group of its own: a group holds one pending run,
+# and a newer run cancels the pending one whatever cancel-in-progress says, so a shared group
+# would skip commits that are merged close together.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 # Every job only reads the repository; granting nothing else keeps a compromised dependency
 # from writing back.
