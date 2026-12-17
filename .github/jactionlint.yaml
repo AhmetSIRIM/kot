@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jdx/jactionlint/main/schema/jactionlint-config.json
+rules:
+  # GitHub's own default cooldown, which dependabot.yml writes out. GitHub chose three days on
+  # purpose: malicious releases are usually pulled within hours, and a longer wait only holds
+  # updates back. See
+  # https://github.blog/security/supply-chain-security/the-case-for-a-cooldown-why-dependabot-now-waits-before-issuing-version-updates/
+  dependabot-cooldown:
+    days: 3

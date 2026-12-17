@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      - uses: $/.github/actions/setup
       - name: Run unit tests
         run: ./gradlew test --stacktrace
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -49,7 +49,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      - uses: $/.github/actions/setup
       - name: Run functional tests
         run: ./gradlew functionalTest --stacktrace
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -65,7 +65,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      - uses: $/.github/actions/setup
       - name: Run detekt
         run: ./gradlew detekt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -86,7 +86,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      - uses: $/.github/actions/setup
       - name: Validate plugin metadata
         run: ./gradlew validatePlugins
 
@@ -98,14 +98,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Run actionlint
-        run: scripts/run-actionlint.sh
+      # One tool for the syntax, expression and shellcheck checks of the workflows and for their
+      # security audits. Pinning the action pins the jactionlint version, so Dependabot updates
+      # both; the binary comes from an immutable release. Settings: .github/jactionlint.yaml.
+      - name: Run jactionlint
+        uses: jdx/jactionlint@a802612e0846e690cda57bfdd3113b53cf4683a2 # v2.7.2
+        with:
+          # The online checks resolve pinned SHAs and advisories through the GitHub API. strict
+          # fails the job when a lookup cannot complete; the default mode only logs a warning
+          # and passes without the check.
+          online: strict
+      # jactionlint checks the run: blocks of the workflows; the scripts are files of their own.
       - name: Run ShellCheck
         run: shellcheck scripts/*.sh
-      - name: Run zizmor
-        env:
-          GH_TOKEN: ${{ github.token }} # Lets zizmor resolve pinned SHAs against the owning repos.
-        run: pipx run zizmor==1.29.0 --no-progress .github/workflows .github/actions
 
   # The one job branch protection marks as required: green only when every job above is.
   summary:
