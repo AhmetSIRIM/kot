@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+# Only the settings that differ from CodeRabbit's defaults.
+reviews:
+  auto_review:
+    # Dependabot bumps carry no code to review, and every review counts against the
+    # open-source rate limit.
+    ignore_usernames:
+      - dependabot[bot]
+  # One maintainer: no reviewers to suggest, and the walkthrough stays about the change.
+  suggested_reviewers: false
+  related_issues: false
+  related_prs: false
+  in_progress_fortune: false
+  tools:
+    # The workflow lint job runs jactionlint, which covers both. actionlint rejects the $/
+    # syntax and cache-mode that the workflows use, so it would report errors on every
+    # workflow change.
+    actionlint:
+      enabled: false
+    zizmor:
+      enabled: false
