@@ -104,7 +104,10 @@ jobs:
       - name: Run jactionlint
         uses: jdx/jactionlint@a802612e0846e690cda57bfdd3113b53cf4683a2 # v2.7.2
         with:
-          online: 'true' # Resolves pinned SHAs and advisories through the GitHub API.
+          # The online checks resolve pinned SHAs and advisories through the GitHub API. strict
+          # fails the job when a lookup cannot complete; the default mode only logs a warning
+          # and passes without the check.
+          online: strict
       # jactionlint checks the run: blocks of the workflows; the scripts are files of their own.
       - name: Run ShellCheck
         run: shellcheck scripts/*.sh
