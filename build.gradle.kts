@@ -1,3 +1,13 @@
+buildscript {
+    dependencies {
+        constraints {
+            // Kover's HTML report renders through FreeMarker; the version it brings is open to
+            // GHSA-27j2-h3m2-8237 (path traversal in template loading).
+            classpath(libs.freemarker)
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.plugin.publish) // Also applies java-gradle-plugin.
