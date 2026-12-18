@@ -54,7 +54,15 @@ class JavaJarWiringFunctionalTest {
     fun `wires the jar on the oldest supported Gradle`() {
         writeJavaLibraryProject(kotBlock = "kot { jvmTargetFloor.set(11) }")
 
-        val result: BuildResult = runner("check").withGradleVersion(OLDEST_SUPPORTED_GRADLE_VERSION).build()
+        // Gradle 8.2 rejects the coverage agent once the configuration cache is on, so this build
+        // runs from the TestKit directory that loads none.
+        val agentFreeTestKitDir: String = requireNotNull(System.getProperty("kot.functionalTest.agentFreeTestKitDir")) {
+            "kot.functionalTest.agentFreeTestKitDir is not set; run the functional tests through Gradle."
+        }
+        val result: BuildResult = runner("check")
+            .withGradleVersion(OLDEST_SUPPORTED_GRADLE_VERSION)
+            .withTestKitDir(File(agentFreeTestKitDir))
+            .build()
 
         result.task(":jar")?.outcome shouldBe TaskOutcome.SUCCESS
         result.output shouldContain "bytecode major 55 <= JVM 11 floor"

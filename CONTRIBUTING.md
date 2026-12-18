@@ -15,6 +15,8 @@ work exists.
   test suite
 - The AGP end-to-end test needs an Android SDK; `ANDROID_HOME` or the default SDK location is
   picked up automatically
+- `./gradlew koverHtmlReport` writes the coverage of both suites to `build/reports/kover/html/`;
+  the functional tests count because each Gradle build they start loads the Kover agent
 
 ## Conventions the build enforces
 

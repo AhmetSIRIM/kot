@@ -57,6 +57,10 @@ jobs:
         with:
           name: functional-test-reports
           path: build/reports/tests/functionalTest/
+      # The coverage of both suites, on the run's summary page. It reruns the unit tests, which
+      # take a fraction of the functional suite's time; the functional results are reused.
+      - name: Write the coverage summary
+        run: ./gradlew -q koverLog >> "$GITHUB_STEP_SUMMARY"
 
   detekt:
     runs-on: ubuntu-latest
