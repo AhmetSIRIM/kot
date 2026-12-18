@@ -146,6 +146,11 @@ kover {
         total {
             // Derived from the task, so every Kover report runs the functional tests first.
             additionalBinaryReports.add(functionalTestTask.map { functionalTestCoverage.get().asFile })
+            // Branches show the untested paths that a fully covered line can still hide.
+            log {
+                coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.BRANCH
+                format = "Branch coverage of the unit and functional tests: <value>%"
+            }
         }
     }
 }
