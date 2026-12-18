@@ -1,3 +1,5 @@
+import java.util.Properties
+
 buildscript {
     dependencies {
         constraints {
@@ -128,10 +130,13 @@ val functionalTestTask: TaskProvider<Test> = tasks.register<Test>("functionalTes
         testKitDirectory.get().asFile.apply {
             mkdirs()
             // Gradle's default daemon heap and metaspace, which a jvmargs line replaces, plus the agent.
-            resolve("gradle.properties").writeText(
-                "org.gradle.jvmargs=-Xmx512m -XX:MaxMetaspaceSize=384m " +
-                    "-javaagent:${agentJar.singleFile.absolutePath}=file:${agentArguments.get().asFile.absolutePath}\n",
-            )
+            // The quotes keep a path with spaces in one argument; Properties escapes the backslashes
+            // of a Windows path.
+            val agentOption = "-javaagent:${agentJar.singleFile.absolutePath}=file:${agentArguments.get().asFile.absolutePath}"
+            val daemonProperties = Properties().apply {
+                setProperty("org.gradle.jvmargs", "-Xmx512m -XX:MaxMetaspaceSize=384m \"$agentOption\"")
+            }
+            resolve("gradle.properties").writer().use { writer -> daemonProperties.store(writer, null) }
         }
     }
 }
