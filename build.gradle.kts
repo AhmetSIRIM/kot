@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.plugin.publish) // Also applies java-gradle-plugin.
     alias(libs.plugins.detekt)
+    alias(libs.plugins.kover)
 }
 
 group = "io.github.ahmetsirim"
@@ -74,16 +75,79 @@ tasks.test {
     useJUnitPlatform()
 }
 
+// The Kover agent for the Gradle daemons that the TestKit builds run in; the plugin code runs
+// there, not in the test JVM.
+val testKitKoverAgent: Configuration = configurations.create("testKitKoverAgent") { isTransitive = false }
+dependencies {
+    testKitKoverAgent(libs.kover.jvm.agent)
+}
+
+val functionalTestCoverage: Provider<RegularFile> = layout.buildDirectory.file("kover/functionalTest.ic")
+
 val functionalTestTask: TaskProvider<Test> = tasks.register<Test>("functionalTest") {
     group = "verification"
     description = "Runs the Gradle TestKit functional tests."
     testClassesDirs = functionalTest.output.classesDirs
     classpath = functionalTest.runtimeClasspath
     useJUnitPlatform()
+
+    // TestKit reads its directory from this property, and the gradle.properties in that directory
+    // reaches every daemon it starts. Through it each daemon loads the Kover agent, which writes
+    // the coverage of the plugin code when the daemon exits.
+    val testKitDirectory: Provider<Directory> = layout.buildDirectory.dir("functional-test-kit")
+    val agentArguments: Provider<RegularFile> = layout.buildDirectory.file("kover/functional-test-agent.args")
+    val agentJar: FileCollection = testKitKoverAgent
+    val coverageFile: Provider<RegularFile> = functionalTestCoverage
+    inputs.files(agentJar).withPropertyName("testKitKoverAgent")
+    outputs.file(coverageFile).withPropertyName("functionalTestCoverage")
+    systemProperty("org.gradle.testkit.dir", testKitDirectory.get().asFile.absolutePath)
+    // Before Gradle 9.7, a build with the configuration cache rejects a Java agent under TestKit.
+    // Builds on such a Gradle that use the cache run from this directory, which loads no agent.
+    systemProperty(
+        "kot.functionalTest.agentFreeTestKitDir",
+        layout.buildDirectory.dir("functional-test-kit-agent-free").get().asFile.absolutePath,
+    )
+
+    doFirst {
+        val coverage: File = coverageFile.get().asFile
+        coverage.delete() // The agent appends; a report from an earlier run must not add to this one.
+        agentArguments.get().asFile.apply {
+            parentFile.mkdirs()
+            writeText("report.file=${coverage.absolutePath}\nreport.append=true\ninclude=io.github.ahmetsirim.kot.*\n")
+        }
+        testKitDirectory.get().asFile.apply {
+            mkdirs()
+            // Gradle's default daemon heap and metaspace, which a jvmargs line replaces, plus the agent.
+            resolve("gradle.properties").writeText(
+                "org.gradle.jvmargs=-Xmx512m -XX:MaxMetaspaceSize=384m " +
+                    "-javaagent:${agentJar.singleFile.absolutePath}=file:${agentArguments.get().asFile.absolutePath}\n",
+            )
+        }
+    }
 }
 
 tasks.check {
     dependsOn(functionalTestTask)
+}
+
+kover {
+    currentProject {
+        // Kover counts every source set other than test as code under test; the fixtures of the
+        // functional tests are not.
+        sources {
+            includedSourceSets.add(SourceSet.MAIN_SOURCE_SET_NAME)
+        }
+        instrumentation {
+            // The test JVM of this task only drives TestKit; its coverage comes from the daemons.
+            disabledForTestTasks.add(functionalTestTask.name)
+        }
+    }
+    reports {
+        total {
+            // Derived from the task, so every Kover report runs the functional tests first.
+            additionalBinaryReports.add(functionalTestTask.map { functionalTestCoverage.get().asFile })
+        }
+    }
 }
 
 // The body of the GitHub Release: the CHANGELOG.md section of the version being built. Fails when
